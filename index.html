@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forma Estudio · Portafolio Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --dark: #0A0A0A;
+    --dark2: #111111;
+    --dark3: #1A1A1A;
+    --cream: #F5F0E8;
+    --text-muted: #888;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(201,168,76,0.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.3s ease;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* STARFIELD */
+  #stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  header > *:not(#stars) {
+    position: relative;
+    z-index: 1;
+  }
+
+
+  header {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 2rem;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .tagline {
+    font-size: clamp(0.65rem, 1.5vw, 0.75rem);
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+
+  .subtitle {
+    margin-top: 2rem;
+    font-size: clamp(0.9rem, 2vw, 1rem);
+    color: var(--text-muted);
+    font-weight: 300;
+    max-width: 420px;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .scroll-line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: linePulse 2s infinite;
+  }
+
+  /* SECTION */
+  section {
+    padding: 8rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(201,168,76,0.2);
+    max-width: 100px;
+  }
+
+  /* CARDS */
+  .cards {
+    display: grid;
+    gap: 2px;
+  }
+
+  .card {
+    background: var(--dark2);
+    border: 1px solid rgba(201,168,76,0.08);
+    overflow: hidden;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 380px;
+    transition: border-color 0.4s;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s;
+  }
+
+  .card:nth-child(even) {
+    grid-template-columns: 1fr 1fr;
+    direction: rtl;
+  }
+  .card:nth-child(even) > * { direction: ltr; }
+
+  .card.visible { opacity: 1; transform: translateY(0); }
+  .card:nth-child(2) { transition-delay: 0.15s; }
+  .card:nth-child(3) { transition-delay: 0.3s; }
+
+  .card:hover { border-color: rgba(201,168,76,0.3); }
+
+  .card-preview {
+    background: var(--dark3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-preview iframe {
+    width: 200%;
+    height: 200%;
+    transform: scale(0.5);
+    transform-origin: top left;
+    border: none;
+    pointer-events: none;
+  }
+
+  .card-preview-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(10,10,10,0) 40%, rgba(10,10,10,0.5));
+  }
+
+  .card-preview-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    background: var(--dark3);
+  }
+
+  .card-content {
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.75rem;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-category {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.2rem;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    flex: 1;
+  }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--gold);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    padding-bottom: 0.4rem;
+    transition: gap 0.3s, border-color 0.3s;
+    width: fit-content;
+  }
+
+  .card-link:hover { gap: 1.25rem; border-color: var(--gold); }
+  .card-link::after { content: '→'; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    position: relative;
+  }
+
+  footer p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  footer strong {
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* DECORATIVE */
+  .deco-line {
+    position: absolute;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.15), transparent);
+    top: 0; bottom: 0;
+    pointer-events: none;
+  }
+  .deco-line:nth-child(1) { left: 10%; }
+  .deco-line:nth-child(2) { right: 10%; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes linePulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.15); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .card, .card:nth-child(even) {
+      grid-template-columns: 1fr;
+      direction: ltr;
+    }
+    .card-preview { min-height: 200px; }
+    .card-preview iframe { width: 300%; height: 300%; transform: scale(0.33); }
+    .card-content { padding: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Decorative lines -->
+<div class="deco-line"></div>
+<div class="deco-line"></div>
+
+<!-- HEADER -->
+<header>
+  <canvas id="stars"></canvas>
+  <p class="tagline">Portafolio Digital · Forma Estudio</p>
+  <h1>Soluciones<em>Web</em></h1>
+  <p class="subtitle">Proyectos digitales diseñados para impulsar negocios, marcas y gestión empresarial.</p>
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Explorar</span>
+  </div>
+</header>
+
+<!-- PROJECTS -->
+<section>
+  <div class="section-label">Proyectos</div>
+
+  <div class="cards">
+
+    <!-- Card 1: Smart Gestión -->
+    <div class="card">
+      <div class="card-preview">
+        <iframe src="https://leosuarez955-rgb.github.io/Smart-gestion/" title="Smart Gestión" loading="lazy" scrolling="no"></iframe>
+        <div class="card-preview-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div>
+          <div class="card-num">01</div>
+          <div class="card-category">Fiscal · Monotributo · ARCA</div>
+          <h2>Smart Gestión</h2>
+          <p>Asesoría fiscal inteligente para monotributistas: deliveries, feriantes y emprendedores. Incluye alta en ARCA, recategorización, regularización de deudas, calculadora de categorías y gestión mensual. Atención por WhatsApp con respuesta en menos de 24 horas.</p>
+        </div>
+        <a class="card-link" href="https://leosuarez955-rgb.github.io/Smart-gestion/" target="_blank">Ver proyecto</a>
+      </div>
+    </div>
+
+    <!-- Card 2: Construcción -->
+    <div class="card">
+      <div class="card-preview">
+        <iframe src="https://leosuarez955-rgb.github.io/Construcci-n/" title="Construcción" loading="lazy" scrolling="no"></iframe>
+        <div class="card-preview-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div>
+          <div class="card-num">02</div>
+          <div class="card-category">Construcción · Gran Buenos Aires</div>
+          <h2>CI. Construcciones</h2>
+          <p>Sitio corporativo para constructora integral con más de 80 obras y 10 años de experiencia en el GBA. Presenta sus tres etapas: obra gruesa, instalaciones y terminaciones. Incluye portafolio de proyectos, proceso de trabajo y formulario de cotización sin cargo.</p>
+        </div>
+        <a class="card-link" href="https://leosuarez955-rgb.github.io/Construcci-n/" target="_blank">Ver proyecto</a>
+      </div>
+    </div>
+
+    <!-- Card 3: María Paola Boutique -->
+    <div class="card">
+      <div class="card-preview">
+        <iframe src="https://leosuarez955-rgb.github.io/Maria-paola-boutique/" title="María Paola Boutique" loading="lazy" scrolling="no"></iframe>
+        <div class="card-preview-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div>
+          <div class="card-num">03</div>
+          <div class="card-category">Moda · E-commerce · Boutique</div>
+          <h2>María Paola Boutique</h2>
+          <p>Tienda online de moda y estilo con catálogo de productos, carrito de compras integrado y galería visual de prendas y accesorios. Diseño elegante y femenino que refleja la identidad de marca y ofrece una experiencia de compra fluida y moderna.</p>
+        </div>
+        <a class="card-link" href="https://leosuarez955-rgb.github.io/Maria-paola-boutique/" target="_blank">Ver proyecto</a>
+      </div>
+    </div>
+
+    <!-- Card 4: María Paola Boutique v2 -->
+    <div class="card">
+      <div class="card-preview">
+        <iframe src="Paola_nuevo.html" title="María Paola Boutique v2" loading="lazy" scrolling="no"></iframe>
+        <div class="card-preview-overlay"></div>
+      </div>
+      <div class="card-content">
+        <div>
+          <div class="card-num">04</div>
+          <div class="card-category">Moda · E-commerce · Full Stack</div>
+          <h2>María Paola <em style="font-style:italic;color:var(--gold)">Pro</em></h2>
+          <p>Versión avanzada de la boutique con base de datos Supabase en tiempo real, panel de administración completo, subida de imágenes, stock por tallas, modo oscuro/claro y carrito persistente. Una solución e-commerce editorial de nivel profesional.</p>
+        </div>
+        <a class="card-link" href="Paola_nuevo.html" target="_blank">Ver proyecto</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Diseño & Desarrollo por <strong>Forma Estudio</strong> · Todos los derechos reservados</p>
+</footer>
+
+<script>
+  // NEBULA + STARFIELD
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+
+  // Offscreen canvas for static layer (nebula + non-twinkling stars)
+  const offscreen = document.createElement('canvas');
+  const offCtx = offscreen.getContext('2d');
+
+  const NUM_STARS = 320;
+  let stars = [];
+
+  function resizeCanvas() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    initStars();
+    buildStaticLayer();
+  }
+
+  function initStars() {
+    stars = [];
+    for (let i = 0; i < NUM_STARS; i++) {
+      const bright = Math.random() < 0.04;
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: bright ? (Math.random() * 1.2 + 0.8) : (Math.random() * 0.8 + 0.15),
+        baseAlpha: Math.random() * 0.5 + 0.3,
+        twinkle: bright,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.0004 + 0.0001,
+        sparkle: Math.random() < 0.02
+      });
+    }
+  }
+
+  function buildStaticLayer() {
+    offscreen.width = canvas.width;
+    offscreen.height = canvas.height;
+    const W = canvas.width, H = canvas.height;
+
+    offCtx.clearRect(0, 0, W, H);
+
+    const clouds = [
+      { x: W*0.50, y: H*0.08, rx: W*0.55, ry: H*0.18, a: 0.13, c: '180,180,190', rot: -0.2 },
+      { x: W*0.25, y: H*0.22, rx: W*0.38, ry: H*0.14, a: 0.10, c: '160,160,170', rot:  0.4 },
+      { x: W*0.78, y: H*0.17, rx: W*0.32, ry: H*0.12, a: 0.09, c: '150,150,165', rot: -0.5 },
+      { x: W*0.12, y: H*0.44, rx: W*0.28, ry: H*0.22, a: 0.08, c: '170,170,180', rot:  0.8 },
+      { x: W*0.85, y: H*0.52, rx: W*0.26, ry: H*0.18, a: 0.09, c: '155,155,168', rot: -0.3 },
+      { x: W*0.50, y: H*0.36, rx: W*0.40, ry: H*0.16, a: 0.07, c: '140,140,155', rot:  0.1 },
+      { x: W*0.33, y: H*0.63, rx: W*0.34, ry: H*0.13, a: 0.08, c: '165,165,175', rot:  0.6 },
+      { x: W*0.72, y: H*0.70, rx: W*0.30, ry: H*0.14, a: 0.07, c: '150,150,162', rot: -0.7 },
+      { x: W*0.18, y: H*0.79, rx: W*0.35, ry: H*0.15, a: 0.09, c: '160,160,172', rot:  0.3 },
+      { x: W*0.60, y: H*0.88, rx: W*0.40, ry: H*0.18, a: 0.10, c: '170,170,182', rot: -0.1 },
+      { x: W*0.45, y: H*0.53, rx: W*0.22, ry: H*0.10, a: 0.06, c: '130,130,145', rot:  0.9 },
+    ];
+
+    for (const cl of clouds) {
+      offCtx.save();
+      offCtx.translate(cl.x, cl.y);
+      offCtx.rotate(cl.rot);
+      const g = offCtx.createRadialGradient(0, 0, 0, 0, 0, Math.max(cl.rx, cl.ry));
+      g.addColorStop(0,   `rgba(${cl.c}, ${cl.a})`);
+      g.addColorStop(0.5, `rgba(${cl.c}, ${cl.a * 0.45})`);
+      g.addColorStop(1,   `rgba(${cl.c}, 0)`);
+      offCtx.fillStyle = g;
+      offCtx.beginPath();
+      offCtx.ellipse(0, 0, cl.rx, cl.ry, 0, 0, Math.PI * 2);
+      offCtx.fill();
+      offCtx.restore();
+    }
+
+    // Draw non-twinkling stars once onto offscreen
+    for (const s of stars) {
+      if (!s.twinkle) {
+        offCtx.beginPath();
+        offCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        offCtx.fillStyle = `rgba(255,255,255,${s.baseAlpha})`;
+        offCtx.fill();
+      }
+    }
+  }
+
+  // Animation loop — only redraws twinkling stars each frame
+  function animate(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(offscreen, 0, 0);
+
+    for (const s of stars) {
+      if (!s.twinkle) continue;
+      const pulse = (Math.sin(t * s.speed * 1000 + s.phase) + 1) / 2;
+      const alpha = s.baseAlpha * (0.6 + pulse * 0.4);
+      const r = s.r * (0.85 + pulse * 0.15);
+
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+      ctx.fill();
+
+      if (s.sparkle) {
+        const len = r * 4;
+        ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.5})`;
+        ctx.lineWidth = 0.5;
+        ctx.beginPath();
+        ctx.moveTo(s.x - len, s.y); ctx.lineTo(s.x + len, s.y);
+        ctx.moveTo(s.x, s.y - len); ctx.lineTo(s.x, s.y + len);
+        ctx.stroke();
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  // Init — single resize listener
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  requestAnimationFrame(animate);
+
+  // CUSTOM CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a').forEach(a => {
+    a.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; });
+    a.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.card').forEach(c => observer.observe(c));
+</script>
+</body>
+</html>
